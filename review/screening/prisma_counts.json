@@ -1,0 +1,24 @@
+{
+ "date": "2026-12-16",
+ "identified": {
+  "OpenAlex S1": 664,
+  "OpenAlex S2": 63,
+  "arXiv S1": 77,
+  "arXiv S2": 26,
+  "DBLP S1": "0 (blocked by the site's bot check)"
+ },
+ "total_identified": 830,
+ "duplicates_removed": 138,
+ "after_dedup": 692,
+ "auto_excluded_non_english": 124,
+ "auto_excluded_non_research_type": 127,
+ "title_screened": 441,
+ "title_excluded": 333,
+ "abstract_screened": 108,
+ "abstract_excluded": {
+  "E1": 7,
+  "E2": 4,
+  "E5": 17
+ },
+ "included_evidence_map": 80
+}
