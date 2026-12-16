@@ -94,3 +94,17 @@ def test_link_farm_formula():
     p = np.array([1, 1, 1, 0, 0, 0, 0], dtype=float)
     y, _, _ = pagerank(M, dangling, d=d, p=p, x0=p, tol=1e-15, max_iter=10000)
     assert np.all(y[3:] == 0)
+
+
+def test_weighted_undirected_pagerank_is_degree_without_damping():
+    """Step 5: on an undirected weighted graph, the walk with no damping settles at
+    weighted degree / total. Graph: A-B weight 2, B-C weight 1, A-C weight 1.
+    Weighted degrees A 3, B 3, C 2, so the answer is 3/8, 3/8, 2/8."""
+    import numpy as np
+    from geo21.pagerank import build_transition, pagerank
+    a = np.array([0, 1, 0]); b = np.array([1, 2, 2]); w = np.array([2.0, 1.0, 1.0])
+    M, dangling = build_transition(np.r_[a, b], np.r_[b, a], 3, weights=np.r_[w, w])
+    x, _, _ = pagerank(M, dangling, d=1.0, tol=1e-15, max_iter=100000)
+    assert np.allclose(x, [3 / 8, 3 / 8, 2 / 8], atol=1e-12)
+    # A passes 2/3 of its rank to B and 1/3 to C
+    assert abs(M[1, 0] - 2 / 3) < 1e-15 and abs(M[2, 0] - 1 / 3) < 1e-15

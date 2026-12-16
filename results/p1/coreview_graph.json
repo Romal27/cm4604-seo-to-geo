@@ -1,0 +1,22 @@
+{
+  "products": 17008,
+  "products_with_ratings": 17004,
+  "ratings_kept": 918036,
+  "shoppers": 874279,
+  "shoppers_with_2plus": 36979,
+  "edges_undirected": 47762,
+  "edge_weight_max": 95,
+  "edges_weight_1": 43249,
+  "products_with_links": 7158,
+  "isolated_products": 9850,
+  "components_including_isolated": 9935,
+  "largest_component": 6984,
+  "rounds_weighted": 56,
+  "rounds_unweighted": 56,
+  "pagerank_sum": 1.0000000000000002,
+  "spearman_pr_vs_weighted_degree_linked": 0.9008306152950567,
+  "spearman_pr_vs_n_ratings_linked": 0.6494677588924656,
+  "spearman_pr_vs_rating_number_linked": 0.5322968436439062,
+  "spearman_weighted_vs_unweighted_linked": 0.996386367238134,
+  "spearman_n_ratings_vs_rating_number_all": 0.7813585295285287
+}

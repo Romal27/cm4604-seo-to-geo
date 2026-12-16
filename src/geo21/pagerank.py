@@ -15,11 +15,19 @@ import numpy as np
 import scipy.sparse as sp
 
 
-def build_transition(src: np.ndarray, dst: np.ndarray, n: int):
+def build_transition(src: np.ndarray, dst: np.ndarray, n: int, weights: np.ndarray | None = None):
     """Column-stochastic link matrix M (M[u, v] = 1/outdeg(v) if v links to u),
-    plus a boolean mask of dangling pages. Duplicate edges count once."""
-    A = sp.coo_matrix((np.ones(len(src)), (src, dst)), shape=(n, n)).tocsr()
-    A.data[:] = 1.0  # collapse duplicate edges
+    plus a boolean mask of dangling pages. Duplicate edges count once.
+
+    With weights (one per edge), v passes rank to u in proportion to the weight of
+    the link v -> u, M[u, v] = w(v, u) / (sum of v's outgoing weights); duplicate
+    edges then add their weights. This is what NetworkX does with weight="weight"."""
+    if weights is None:
+        A = sp.coo_matrix((np.ones(len(src)), (src, dst)), shape=(n, n)).tocsr()
+        A.data[:] = 1.0  # collapse duplicate edges
+    else:
+        A = sp.coo_matrix((np.asarray(weights, dtype=np.float64), (src, dst)), shape=(n, n)).tocsr()
+        A.sum_duplicates()
     outdeg = np.asarray(A.sum(axis=1)).ravel()
     dangling = outdeg == 0
     inv = np.zeros(n)
