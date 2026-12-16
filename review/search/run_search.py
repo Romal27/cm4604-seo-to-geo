@@ -1,0 +1,124 @@
+"""Systematic literature search for the CW1 report (Task 2).
+
+Runs the same pre-registered Boolean queries on three open scholarly indexes
+(OpenAlex, arXiv, DBLP) and saves every raw record plus a count summary, so the
+search can be re-run and audited. Standard library only.
+
+Usage: python review/search/run_search.py OUTDIR
+"""
+import json, sys, time, urllib.parse, urllib.request, xml.etree.ElementTree as ET
+from datetime import datetime, timezone
+
+OUT = sys.argv[1] if len(sys.argv) > 1 else "review/search/raw"
+DATE_FROM, DATE_TO = "2023-01-01", "2026-12-15"
+UA = {"User-Agent": "cm4604-literature-search/1.0 (student coursework)"}
+
+# Pre-registered search strings (one concept block each).
+QUERIES = {
+    "S1_geo_core": [
+        "generative engine optimization", "generative engine optimisation",
+        "generative search engine optimization", "answer engine optimization",
+        "conversational search engine optimization"],
+    "S2_llm_ranking_manipulation": {
+        "a": ["large language model", "LLM", "generative search", "conversational search", "AI search"],
+        "b": ["ranking manipulation", "product visibility", "preference manipulation",
+              "adversarial search engine optimization", "content optimization"]},
+}
+
+def get(url, tries=4):
+    for i in range(tries):
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=60) as r:
+                return r.read()
+        except Exception as e:  # noqa: BLE001
+            print("retry", i, url[:120], e, file=sys.stderr); time.sleep(5 * (i + 1))
+    raise RuntimeError(url)
+
+def q(phr):
+    return "(" + " OR ".join(f'"{p}"' for p in phr) + ")"
+
+def boolean(spec):
+    return q(spec) if isinstance(spec, list) else q(spec["a"]) + " AND " + q(spec["b"])
+
+# ---------- OpenAlex: title + abstract search, cursor paging ----------
+def openalex(spec):
+    flt = (f"title_and_abstract.search:{boolean(spec)},"
+           f"from_publication_date:{DATE_FROM},to_publication_date:{DATE_TO}")
+    recs, cursor = [], "*"
+    while cursor:
+        url = ("https://api.openalex.org/works?" + urllib.parse.urlencode(
+            {"filter": flt, "per-page": 200, "cursor": cursor,
+             "select": "id,doi,title,publication_year,publication_date,type,primary_location,"
+                       "authorships,cited_by_count,abstract_inverted_index,ids,language"}))
+        d = json.loads(get(url))
+        for w in d["results"]:
+            inv = w.pop("abstract_inverted_index") or {}
+            pos = sorted((i, t) for t, ix in inv.items() for i in ix)
+            w["abstract"] = " ".join(t for _, t in pos)
+            w["venue"] = ((w.pop("primary_location") or {}).get("source") or {}).get("display_name")
+            w["authors"] = [a["author"]["display_name"] for a in w.pop("authorships") or []]
+            recs.append(w)
+        cursor = d["meta"].get("next_cursor") if d["results"] else None
+        time.sleep(0.5)
+    return flt, recs
+
+# ---------- arXiv: title OR abstract, submission date window ----------
+def arxiv(spec):
+    def blk(phr):
+        return "(" + " OR ".join(f'ti:"{p}" OR abs:"{p}"' for p in phr) + ")"
+    sq = blk(spec) if isinstance(spec, list) else blk(spec["a"]) + " AND " + blk(spec["b"])
+    sq += f" AND submittedDate:[{DATE_FROM.replace('-', '')}0000 TO {DATE_TO.replace('-', '')}2359]"
+    ns = {"a": "http://www.w3.org/2005/Atom"}
+    recs, start = [], 0
+    while True:
+        url = "https://export.arxiv.org/api/query?" + urllib.parse.urlencode(
+            {"search_query": sq, "start": start, "max_results": 200})
+        root = ET.fromstring(get(url))
+        total = int(root.find("{http://a9.com/-/spec/opensearch/1.1/}totalResults").text)
+        ents = root.findall("a:entry", ns)
+        for e in ents:
+            recs.append({"id": e.find("a:id", ns).text, "title": " ".join(e.find("a:title", ns).text.split()),
+                         "published": e.find("a:published", ns).text,
+                         "authors": [a.find("a:name", ns).text for a in e.findall("a:author", ns)],
+                         "abstract": " ".join(e.find("a:summary", ns).text.split())})
+        start += len(ents)
+        if not ents or start >= total:
+            break
+        time.sleep(3.5)
+    return sq, recs
+
+# ---------- DBLP: title-only index (phrases searched one at a time) ----------
+def dblp(spec):
+    phrases = spec if isinstance(spec, list) else None
+    if phrases is None:
+        return None, []
+    recs = {}
+    for p in phrases:
+        url = "https://dblp.org/search/publ/api?" + urllib.parse.urlencode({"q": p, "format": "json", "h": 1000})
+        d = json.loads(get(url))
+        for h in (d["result"]["hits"].get("hit") or []):
+            i = h["info"]; yr = int(i.get("year", 0))
+            if 2023 <= yr <= 2026 and p.lower() in i.get("title", "").lower():
+                recs[h["@id"]] = {"id": h["@id"], "title": i.get("title"), "year": yr,
+                                  "venue": i.get("venue"), "doi": i.get("doi"), "phrase": p}
+        time.sleep(2)
+    return phrases, list(recs.values())
+
+if __name__ == "__main__":
+    import os
+    os.makedirs(OUT, exist_ok=True)
+    summary = {"run_at_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+               "window": [DATE_FROM, DATE_TO], "counts": {}}
+    for name, spec in QUERIES.items():
+        for src, fn in (("openalex", openalex), ("arxiv", arxiv), ("dblp", dblp)):
+            try:
+                qs, recs = fn(spec)
+            except Exception as e:  # noqa: BLE001
+                summary["counts"][f"{name}/{src}"] = {"error": str(e)}; continue
+            if qs is None:
+                continue
+            json.dump({"query": qs, "n": len(recs), "records": recs},
+                      open(f"{OUT}/{name}__{src}.json", "w"), indent=1, ensure_ascii=False)
+            summary["counts"][f"{name}/{src}"] = {"query": qs, "n": len(recs)}
+            print(name, src, len(recs))
+    json.dump(summary, open(f"{OUT}/summary.json", "w"), indent=1)
