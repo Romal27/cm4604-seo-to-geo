@@ -6,7 +6,7 @@ search can be re-run and audited. Standard library only.
 
 Usage: python review/search/run_search.py OUTDIR
 """
-import json, sys, time, urllib.parse, urllib.request, xml.etree.ElementTree as ET
+import json, sys, time, traceback, urllib.error, urllib.parse, urllib.request, xml.etree.ElementTree as ET
 from datetime import datetime, timezone
 
 OUT = sys.argv[1] if len(sys.argv) > 1 else "review/search/raw"
@@ -30,6 +30,9 @@ def get(url, tries=4):
         try:
             with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=60) as r:
                 return r.read()
+        except urllib.error.HTTPError as e:
+            body = e.read()[:300].decode("utf-8", "replace")
+            print("retry", i, url[:120], e, body, file=sys.stderr); time.sleep(5 * (i + 1))
         except Exception as e:  # noqa: BLE001
             print("retry", i, url[:120], e, file=sys.stderr); time.sleep(5 * (i + 1))
     raise RuntimeError(url)
@@ -47,7 +50,7 @@ def openalex(spec):
     recs, cursor = [], "*"
     while cursor:
         url = ("https://api.openalex.org/works?" + urllib.parse.urlencode(
-            {"filter": flt, "per-page": 200, "cursor": cursor,
+            {"filter": flt, "per-page": 50, "cursor": cursor,
              "select": "id,doi,title,publication_year,publication_date,type,primary_location,"
                        "authorships,cited_by_count,abstract_inverted_index,ids,language"}))
         d = json.loads(get(url))
@@ -114,6 +117,7 @@ if __name__ == "__main__":
             try:
                 qs, recs = fn(spec)
             except Exception as e:  # noqa: BLE001
+                traceback.print_exc()
                 summary["counts"][f"{name}/{src}"] = {"error": str(e)}; continue
             if qs is None:
                 continue
@@ -122,3 +126,17 @@ if __name__ == "__main__":
             summary["counts"][f"{name}/{src}"] = {"query": qs, "n": len(recs)}
             print(name, src, len(recs))
     json.dump(summary, open(f"{OUT}/summary.json", "w"), indent=1)
+    # Echo a compact copy of every record into the job log so the search can be
+    # audited from the run log alone (one JSON object per line).
+    print("=====SUMMARY=====")
+    print(json.dumps(summary))
+    print("=====RECORDS=====")
+    for f in sorted(os.listdir(OUT)):
+        if "__" not in f:
+            continue
+        for r in json.load(open(f"{OUT}/{f}"))["records"]:
+            print(json.dumps({"file": f, "id": r.get("id"), "doi": r.get("doi"),
+                              "title": r.get("title"), "year": r.get("publication_year") or r.get("year") or (r.get("published") or "")[:4],
+                              "type": r.get("type"), "language": r.get("language"), "venue": r.get("venue"),
+                              "abstract": (r.get("abstract") or "")[:700]}, ensure_ascii=False))
+    print("=====END=====")
