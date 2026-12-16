@@ -30,14 +30,20 @@ def build_transition(src: np.ndarray, dst: np.ndarray, n: int):
 
 
 def pagerank(M, dangling, d: float = 0.85, p: np.ndarray | None = None,
-             tol: float = 1e-6, max_iter: int = 1000):
+             tol: float = 1e-6, max_iter: int = 1000, x0: np.ndarray | None = None):
     """Returns (rank vector, iterations used, list of L1 changes per iteration).
 
     Stops when the L1 change between rounds is below n * tol, the same rule
-    NetworkX uses, so the two can be compared fairly."""
+    NetworkX uses, so the two can be compared fairly.
+
+    x0 is the starting vector (uniform by default, as in NetworkX). For trust-seeded
+    PageRank, start from p instead: then pages the seeds cannot reach hold exactly 0
+    from the first round. Starting from uniform, rank placed on an unreachable loop
+    shrinks by d each round but never reaches exactly 0, leaving tiny leftovers
+    (around 1e-11) that would wrongly put such pages above other zero-trust pages."""
     n = M.shape[0]
     p = np.full(n, 1.0 / n) if p is None else p / p.sum()
-    x = np.full(n, 1.0 / n)
+    x = np.full(n, 1.0 / n) if x0 is None else x0 / x0.sum()
     deltas = []
     for it in range(1, max_iter + 1):
         x_new = d * (M @ x + x[dangling].sum() * p) + (1.0 - d) * p

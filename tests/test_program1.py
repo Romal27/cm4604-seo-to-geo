@@ -68,3 +68,29 @@ def test_pagerank_dangling_and_sum():
     assert math.isclose(x.sum(), 1.0, abs_tol=1e-12)
     rhs = d * (M @ x + x[dangling].sum() / 3) + (1 - d) / 3
     assert np.allclose(x, rhs, atol=1e-12)
+
+
+def test_link_farm_formula():
+    """Step 4: a target T with m farm pages (each links to T, T links back to each),
+    next to a separate 3-page loop. No page is dangling, so every page gets the same
+    jump share j = (1 - d) / N, and solving by hand:
+        x_T = j (1 + d m) / (1 - d^2),   x_farm = j + d x_T / m."""
+    import numpy as np
+    from geo21.pagerank import build_transition, pagerank
+    d, m = 0.85, 3
+    # pages 0,1,2 = loop; 3 = T; 4,5,6 = farm
+    src = np.array([0, 1, 2, 4, 5, 6, 3, 3, 3])
+    dst = np.array([1, 2, 0, 3, 3, 3, 4, 5, 6])
+    N = 7
+    M, dangling = build_transition(src, dst, N)
+    assert not dangling.any()
+    x, _, _ = pagerank(M, dangling, d=d, tol=1e-15, max_iter=10000)
+    j = (1 - d) / N
+    xt = j * (1 + d * m) / (1 - d * d)
+    assert abs(x[3] - xt) < 1e-12
+    assert abs(x[4] - (j + d * xt / m)) < 1e-12
+    assert abs(x.sum() - 1) < 1e-12
+    # Trust-seeded: jump only to the loop. The farm is unreachable, so it gets exactly 0.
+    p = np.array([1, 1, 1, 0, 0, 0, 0], dtype=float)
+    y, _, _ = pagerank(M, dangling, d=d, p=p, x0=p, tol=1e-15, max_iter=10000)
+    assert np.all(y[3:] == 0)
