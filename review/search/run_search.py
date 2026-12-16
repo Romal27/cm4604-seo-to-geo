@@ -43,27 +43,45 @@ def q(phr):
 def boolean(spec):
     return q(spec) if isinstance(spec, list) else q(spec["a"]) + " AND " + q(spec["b"])
 
-# ---------- OpenAlex: title + abstract search, cursor paging ----------
+# ---------- OpenAlex: title + abstract search ----------
+# Without an API key OpenAlex serves only the first page of a result set, so the
+# date window is split in halves until every slice fits on one page (<= 200).
+OA_SELECT = ("id,doi,title,publication_year,publication_date,type,primary_location,"
+             "authorships,cited_by_count,abstract_inverted_index,ids,language")
+
+def _oa(flt, per_page, select=None):
+    params = {"filter": flt, "per-page": per_page}
+    if select:
+        params["select"] = select
+    return json.loads(get("https://api.openalex.org/works?" + urllib.parse.urlencode(params)))
+
 def openalex(spec):
-    flt = (f"title_and_abstract.search:{boolean(spec)},"
-           f"from_publication_date:{DATE_FROM},to_publication_date:{DATE_TO}")
-    recs, cursor = [], "*"
-    while cursor:
-        url = ("https://api.openalex.org/works?" + urllib.parse.urlencode(
-            {"filter": flt, "per-page": 50, "cursor": cursor,
-             "select": "id,doi,title,publication_year,publication_date,type,primary_location,"
-                       "authorships,cited_by_count,abstract_inverted_index,ids,language"}))
-        d = json.loads(get(url))
-        for w in d["results"]:
+    from datetime import date, timedelta
+    base = f"title_and_abstract.search:{boolean(spec)}"
+    recs, slices = [], []
+    todo = [(date.fromisoformat(DATE_FROM), date.fromisoformat(DATE_TO))]
+    while todo:
+        a, b = todo.pop()
+        flt = f"{base},from_publication_date:{a},to_publication_date:{b}"
+        n = _oa(flt, 1)["meta"]["count"]
+        if n > 200 and a < b:
+            mid = a + (b - a) // 2
+            todo += [(a, mid), (mid + timedelta(days=1), b)]
+            continue
+        slices.append([str(a), str(b), n])
+        if n == 0:
+            continue
+        for w in _oa(flt, 200, OA_SELECT)["results"]:
             inv = w.pop("abstract_inverted_index") or {}
             pos = sorted((i, t) for t, ix in inv.items() for i in ix)
             w["abstract"] = " ".join(t for _, t in pos)
             w["venue"] = ((w.pop("primary_location") or {}).get("source") or {}).get("display_name")
-            w["authors"] = [a["author"]["display_name"] for a in w.pop("authorships") or []]
+            w["authors"] = [a_["author"]["display_name"] for a_ in w.pop("authorships") or []]
             recs.append(w)
-        cursor = d["meta"].get("next_cursor") if d["results"] else None
-        time.sleep(0.5)
-    return flt, recs
+        time.sleep(1)
+    total = _oa(f"{base},from_publication_date:{DATE_FROM},to_publication_date:{DATE_TO}", 1)["meta"]["count"]
+    print("openalex total", total, "retrieved", len(recs), "slices", slices)
+    return base + f" | {DATE_FROM}..{DATE_TO} | total={total}", recs
 
 # ---------- arXiv: title OR abstract, submission date window ----------
 def arxiv(spec):
@@ -98,7 +116,12 @@ def dblp(spec):
     recs = {}
     for p in phrases:
         url = "https://dblp.org/search/publ/api?" + urllib.parse.urlencode({"q": p, "format": "json", "h": 1000})
-        d = json.loads(get(url))
+        raw = get(url)
+        try:
+            d = json.loads(raw)
+        except ValueError:
+            print("dblp non-JSON reply for", p, raw[:200], file=sys.stderr); time.sleep(10)
+            d = json.loads(get(url))
         for h in (d["result"]["hits"].get("hit") or []):
             i = h["info"]; yr = int(i.get("year", 0))
             if 2023 <= yr <= 2026 and p.lower() in i.get("title", "").lower():
