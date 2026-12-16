@@ -1,0 +1,73 @@
+\subsection{Summary of findings: comparison tables}
+Table~\ref{tab:generations} compares the six generations; Table~\ref{tab:geo} compares the key GEO studies on the design choices that explain why their results differ.
+
+\begin{table}[H]
+\centering\footnotesize
+\caption{The six generations of ranking technology and how each was optimised.}\label{tab:generations}
+\begin{tabularx}{\textwidth}{P{2.3cm} P{2.9cm} L L L}
+\toprule
+Generation & Key methods & Signal that decides visibility & How it was optimised or gamed & Main limitation\\
+\midrule
+1 Lexical (1972--94) & IDF, TF-IDF, BM25 & Query terms in the text, weighted by rarity & Keywords in titles and text; keyword stuffing & Needs word overlap; easy to game\\
+2 Link analysis (1998--2005) & PageRank, HITS, TrustRank & Links from other (trusted) pages & Link building; link farms & Query-independent; farms inflate scores\\
+3 Learned ranking (2002--16) & RankNet, nDCG & Hundreds of features combined by a learned model & Ranking-factor studies, technical SEO & Needs relevance labels; opaque\\
+4 Neural retrieval (2017--21) & BERT re-ranking, DPR & Semantic similarity of query and passage & Topical coverage, natural language & Weak out of domain (BEIR)\\
+5 RAG and LLM rankers (2020--24) & RAG, WebGPT, RankGPT & What an LLM selects and cites from retrieved text & Prompt injection; content written for LLM readers & Unverified citations; position and verbosity bias\\
+6 GEO (2023--26) & GEO, C-SEO, E-GEO, AutoGEO, SAGEO & Inclusion, citation or rank inside a generated answer & Evidence-adding rewrites, learned prompts, attacks & Small, unstable gains; manipulation risk\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[H]
+\centering\footnotesize
+\caption{Comparison of key GEO and LLM-ranking-manipulation studies.}\label{tab:geo}
+\begin{tabularx}{\textwidth}{P{2.4cm} P{2.6cm} P{2.7cm} L}
+\toprule
+Study & Setting and engine & Visibility metric & Main finding\\
+\midrule
+GEO \parencite{aggarwal2024} & Web answers; GPT-3.5, Perplexity & Share of answer words (position-adjusted) & Evidence-adding rewrites up to about +40\%; keyword stuffing hurts\\
+STS \parencite{kumar2024} & Fictitious products; one LLM & Product rank & Optimised text sequence pushes a product to the top\\
+RAGDOLL \parencite{pfrommer2024} & Real product sites; several LLMs & Product rank & Prompt injection promotes low-ranked products\\
+C-SEO Bench \parencite{puerto2025} & QA and products; several LLMs; many adopters & Rank in the response & Most methods ineffective; gains shrink with adoption\\
+E-GEO \parencite{bagga2025} & 13,746 shopping queries; five LLM re-rankers & Change in rank $\Delta r$ & Heuristics fail; optimised prompts give +0.26 to +0.29\\
+AutoGEO \parencite{wu2026autogeo} & GEO-bench and new benchmarks & Visibility and answer utility & Learned preference rules raise visibility while keeping utility\\
+SAGEO Arena \parencite{kim2026} & BM25 + re-ranker + LLM over 171,003 documents & Survival at each stage & Body-text rewrites lower retrieval, re-ranking and citation\\
+LIVE-GEO \parencite{kong2026live} & Live web pages; three deployed engines & Top-1 rate & Engines disagree; results sensitive to URL order\\
+Yin et al. \parencite{yin2026reach} & Retriever, LLM re-ranker, generator & Attack success end to end & Earlier protocols overstate attack success\\
+\textcite{chen2026koudas} & 158,099 production answers & Citation & Retrieval explains 32\% of variation, page properties 2.8\%\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Critical appraisal: similarities, differences and contradictions}
+\textbf{Similarities.} Across fifty years, every generation rewards the same two things in different forms: \emph{relevance} to the request (term weights, semantic similarity, an LLM's judgement of fit) and \emph{authority} (links, earned media, brand familiarity). Every generation was also gamed as soon as its signal was known, and every defence used the same idea of trusted reference points, from TrustRank's seed pages \parencite{gyongyi2004} to credibility re-ranking and platform policies against presentation-only edits \parencite{luo2026forge,zhang2026nash}. Finally, practitioners always optimised a black box, whether Google's ranking factors or an LLM's preferences.
+
+\textbf{Differences.} Three differences make GEO harder than SEO. (1) \emph{Determinism.} BM25 and PageRank return the same ranking every time; LLM engines are stochastic, so one observation of visibility is unreliable and the same strategy can rank differently across engines and even across candidate orderings \parencite{kong2026live}. (2) \emph{Transparency of the signal.} A link or a keyword can be counted; an LLM's preference has to be inferred from its outputs or its own explanations \parencite{wu2026autogeo}, and it also includes knowledge stored in the model's parameters, which content edits cannot change \parencite{monaco2026}. (3) \emph{What visibility means.} SEO measured a rank in a list; GEO studies use a share of answer words \parencite{aggarwal2024}, a change in product rank \parencite{bagga2025}, the first citation \parencite{vishwakarma2026} or survival through a pipeline \parencite{kim2026}. These are not interchangeable.
+
+\textbf{Why published results disagree.} GEO reported gains of up to about 40\% \parencite{aggarwal2024}, C-SEO Bench found most methods ineffective \parencite{puerto2025}, E-GEO found that optimised prompts help but by less than a third of a rank position \parencite{bagga2025}, and SAGEO Arena found that rewrites can hurt \parencite{kim2026}. Our reading of the 80 studies is that four design choices explain most of this disagreement: (i) the metric (word share versus rank versus citation); (ii) the pipeline stage tested (only the generator, as in most early work, or retrieval and re-ranking as well, where rewrites can lose relevance \parencite{kim2026,yin2026reach}); (iii) competition (one optimised document against unchanged rivals, or many adopters \parencite{puerto2025}); and (iv) the evaluator, since LLM rankers and judges carry position, verbosity and self-preference biases \parencite{zheng2023,wang2024fair}. ``GEO'' is therefore not one intervention with one effect size. Early large gains came from settings that favour the optimiser; the more realistic the setting, the smaller and less stable the gain.
+
+\textbf{Quality of the evidence.} Of the 80 included studies, 64 appeared in 2026 and most are preprints, many evaluated with a single family of LLMs and with model versions that change quickly. Several important benchmarks (GEO, C-SEO Bench, E-GEO, SAGEO Arena) release code and data, which is a strength. The measurement studies of production engines are observational, so they show association rather than cause; within-site comparisons \parencite{chen2026koudas} and controlled factorial designs \parencite{vishwakarma2026} are the strongest of them.
+
+\subsection{Progression and the influence of historic methods}
+The progression is cumulative rather than a series of replacements: each generation sits inside the next. BM25 is the first stage of SAGEO Arena's realistic generative pipeline \parencite{kim2026}, LLM engines still re-rank a retrieved candidate set \parencite{bagga2025}, and the evaluation of GEO is still rank-based. Table~\ref{tab:influence} maps the most important lines of influence.
+
+\begin{table}[H]
+\centering\footnotesize
+\caption{How historic methods shaped current GEO research.}\label{tab:influence}
+\begin{tabularx}{\textwidth}{P{4.1cm} L}
+\toprule
+Historic idea & What it became in generative search\\
+\midrule
+IDF and term matching \parencite{sparckjones1972,robertson2009} & Lexical match still matters: first-stage retrieval decides whether a rewrite is ever seen \parencite{kim2026}; question-matching titles and paragraphs are cited more \parencite{chen2026koudas}\\
+Keyword stuffing and web spam \parencite{gyongyi2005} & Keyword Stuffing scored below the no-change baseline in GEO \parencite{aggarwal2024}; in our implementation query-blind stuffing gives diminishing and then negative returns under BM25\\
+PageRank's authority from endorsement \parencite{brin1998} & By analogy, preference for earned media and big brands \parencite{chen2025,monaco2026}, learned during training rather than computed from links\\
+Link farms and TrustRank \parencite{gyongyi2004} & Polluted pages that fool LLM recommenders, and trust-based defences such as credibility re-ranking \parencite{luo2026forge}\\
+Learning to rank \parencite{burges2005} & LLM listwise re-rankers \parencite{sun2023} and learned optimisation prompts \parencite{bagga2025,wu2026autogeo}\\
+Position bias in human search \parencite{pan2007} & Position bias inside LLM context \parencite{liu2024lost,wang2024fair}; improving a source's position in the LLM context beats most C-SEO rewrites \parencite{puerto2025}\\
+Graded rank evaluation, nDCG \parencite{jarvelin2002} & Rank-based GEO metrics such as E-GEO's $\Delta r$ \parencite{bagga2025}\\
+RAG and citation \parencite{lewis2020,nakano2021} & The architecture of generative engines and the unit of GEO visibility, the citation \parencite{aggarwal2024}\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The clearest historic influence is conceptual: the arms-race cycle. Keyword stuffing led to link analysis, link farms led to TrustRank, and prompt injection and GEO manipulation are now leading to guardrails, detection benchmarks and game-theoretic platform policies \parencite{zheng2026counter,zhang2026nash}. A second influence is methodological: GEO borrowed the IR community's habits of public benchmarks and rank-based metrics, which is why the field could grow from one benchmark to 80 studies in three years.

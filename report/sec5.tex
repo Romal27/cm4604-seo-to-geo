@@ -1,0 +1,34 @@
+\section{Significant Contributors}\label{sec:contributors}
+
+We chose contributors by three tests: their work is a starred breakthrough on the map (Figure~\ref{fig:map}); later studies in our review build directly on it (Table~\ref{tab:influence}); and its citation count shows wide uptake (Table~\ref{tab:breakthroughs}). Affiliations are those printed on the cited paper, so they describe where the people were at the time of the work, not necessarily today. Table~\ref{tab:contributors} lists them in time order.
+
+\begin{table}[H]
+\centering\footnotesize
+\caption{Significant contributors, their affiliation at the time of the work, and why they matter for SEO and GEO.}\label{tab:contributors}
+\begin{tabularx}{\textwidth}{@{}P{3.3cm}P{3.3cm}L@{}}
+\toprule
+Contributor(s) & Affiliation (at the time) & Contribution and why it matters\\
+\midrule
+Karen Sp\"arck Jones & University of Cambridge & Inverse document frequency \parencite{sparckjones1972}: rare words matter more. Still inside every BM25 score.\\
+Stephen Robertson & City University London (Okapi team) & With Sp\"arck Jones, probabilistic relevance weighting \parencite{robertson1976}; led the Okapi team that produced BM25 \parencite{robertson1995}, the default first-stage ranker in GEO benchmarks such as SAGEO Arena.\\
+Gerard Salton & Cornell University & Vector-space model and TF-IDF weighting \parencite{salton1988}; made ``matching the words on the page'' the first thing SEO optimised.\\
+Sergey Brin, Lawrence Page & Stanford University & PageRank and the Google architecture \parencite{brin1998,page1999}; moved ranking from words to links and created the link-building side of SEO.\\
+Jon Kleinberg & Cornell University & HITS, hubs and authorities \parencite{kleinberg1999}; the idea of ``authority'' that GEO's \emph{authoritative} rewrite style still borrows.\\
+Zolt\'an Gy\"ongyi, Hector Garcia-Molina & Stanford University & TrustRank and the web-spam taxonomy \parencite{gyongyi2004,gyongyi2005}; the first systematic defence against SEO manipulation, the model for today's GEO defences.\\
+Kalervo J\"arvelin, Jaana Kek\"al\"ainen & University of Tampere & nDCG \parencite{jarvelin2002}: position-weighted evaluation, used in our Program~1 and echoed in GEO's position-adjusted visibility.\\
+Chris Burges & Microsoft Research & RankNet \parencite{burges2005}: ranking learned from data, which made search factors opaque to optimisers.\\
+Jacob Devlin et al. & Google AI Language & BERT \parencite{devlin2019}: ranking by meaning rather than exact words.\\
+Patrick Lewis, Douwe Kiela et al. & Facebook AI Research, UCL, NYU & Retrieval-augmented generation \parencite{lewis2020}: the retrieve-then-generate design that every generative engine uses.\\
+Nelson F. Liu, Percy Liang & Stanford University & First audit of generative search engines' citations \parencite{liu2023verifiability} and the ``lost in the middle'' position effect \parencite{liu2024lost}; showed what generative engines actually cite.\\
+Pranjal Aggarwal, Vishvak Murahari, Karthik Narasimhan, Ameet Deshpande et al. & IIT Delhi; Princeton University & Named and formalised GEO, built GEO-bench and its visibility metrics \parencite{aggarwal2024}; the field's founding paper (396 citations).\\
+Aounon Kumar, Himabindu Lakkaraju & Harvard University & Strategic text sequences \parencite{kumar2024}: first proof that an optimised string can push a product to the top of an LLM's recommendations.\\
+Fredrik Nestaas, Edoardo Debenedetti, Florian Tram\`er & ETH Z\"urich & Preference manipulation attacks on Bing and Perplexity, and the prisoner's-dilemma framing \parencite{nestaas2025}.\\
+Haritz Puerto, Seong Joon Oh, Sangdoo Yun et al. & Parameter Lab; TU Darmstadt; T\"ubingen; NAVER AI Lab & C-SEO Bench \parencite{puerto2025}: the strongest negative evidence, showing classic retrieval rank matters more than rewriting.\\
+Vivek Farias, Puneet Bagga, Tianyi Peng et al. & MIT; Columbia University & E-GEO \parencite{bagga2025}: GEO as an optimisation problem on real shopping queries; the testbed our Program~2 uses.\\
+Chenyan Xiong and colleagues & Carnegie Mellon University & AutoGEO \parencite{wu2026autogeo}: learns engine preferences automatically and checks that rewriting keeps answers useful.\\
+Nick Koudas and colleagues & University of Toronto & Large measurement studies of what AI search cites \parencite{chen2025,chen2026koudas}, linking GEO to marketing practice.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\textbf{What the table shows.} Three patterns stand out. First, the classic contributors were a small number of university groups (Cambridge, City, Cornell, Stanford) whose ideas became industry standards; the most-cited GEO groups are again mainly universities (Princeton, Harvard, ETH, MIT, CMU, Toronto), often with industry funding or co-authors (NAVER, Vody). Second, several people bridge generations: Robertson's BM25 is still the first stage of the pipelines that GEO studies test, and Stanford's work runs from PageRank and TrustRank to the first audit of generative engines. Third, the GEO community splits into the same two camps that SEO had. One camp, starting with \textcite{aggarwal2024} and continued by E-GEO and AutoGEO, treats optimisation as legitimate ``white-hat'' content improvement. The other, from \textcite{kumar2024} and \textcite{nestaas2025}, treats it as an attack surface, just as Gy\"ongyi and Garcia-Molina treated link spam twenty years earlier. The boundary between the two is still unsettled, and it matters for how platforms and regulators will treat GEO.

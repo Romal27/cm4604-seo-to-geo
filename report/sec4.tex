@@ -1,0 +1,95 @@
+\section{Literature Map}\label{sec:map}
+
+Figure~\ref{fig:map} is our literature map. Time runs from left to right and each horizontal band is one branch of the field. Boxes with a thick border and a star are the breakthroughs that opened a new generation or changed what later work did; arrows show the main lines of influence identified in Section~\ref{sec:review} (they are conceptual links, not a full citation graph). Table~\ref{tab:breakthroughs} supports the choice of breakthroughs with each paper's citation count in OpenAlex.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\fontsize{6.4}{7.4}\selectfont,
+  p/.style={draw, rounded corners=1.5pt, fill=white, align=center, inner sep=1.4pt, text width=1.72cm},
+  bt/.style={p, very thick, fill=yellow!22},
+  inf/.style={-{Stealth[length=1.5mm]}, gray!65!black, thin}]
+\def\W{16.6}
+\fill[blue!5]   (0,8.4) rectangle (\W,9.8);
+\fill[green!6]  (0,7.0) rectangle (\W,8.4);
+\fill[orange!6] (0,5.6) rectangle (\W,7.0);
+\fill[violet!5] (0,4.2) rectangle (\W,5.6);
+\fill[red!5]    (0,2.8) rectangle (\W,4.2);
+\fill[teal!6]   (0,1.4) rectangle (\W,2.8);
+\fill[gray!8]   (0,0.0) rectangle (\W,1.4);
+\foreach \y/\t in {9.68/{A. Lexical ranking}, 8.28/{B. Links, spam and trust}, 6.88/{C. Learned ranking and evaluation}, 5.48/{D. Neural retrieval, RAG and LLM rankers}, 4.08/{E. GEO methods and benchmarks}, 2.68/{F. Manipulation, risk and defence}, 1.28/{G. Measurement, trust and governance}}
+  {\node[anchor=west,font=\bfseries\fontsize{6.2}{7}\selectfont] at (0.05,\y) {\t};}
+\draw[-{Stealth}] (0,-0.2) -- (\W,-0.2) node[below left, font=\fontsize{6.4}{7}\selectfont] {time: earlier to later (not to scale)};
+% A
+\node[bt] (sj) at (1.3,9.0) {$\star$ IDF\\\textcite{sparckjones1972}};
+\node[p]  (sb) at (3.2,9.0) {TF-IDF\\\textcite{salton1988}};
+\node[bt] (bm) at (5.1,9.0) {$\star$ Okapi BM25\\\textcite{robertson1995}};
+% B
+\node[bt] (pr) at (6.6,7.6) {$\star$ PageRank\\\textcite{brin1998}};
+\node[p]  (hits) at (8.5,7.6) {HITS\\\textcite{kleinberg1999}};
+\node[p]  (tr) at (10.4,7.6) {TrustRank\\\textcite{gyongyi2004}};
+% C
+\node[p]  (ndcg) at (8.5,6.2) {nDCG\\\textcite{jarvelin2002}};
+\node[bt] (rn) at (10.4,6.2) {$\star$ RankNet\\\textcite{burges2005}};
+\node[p]  (bk) at (12.3,6.2) {SEO economics\\\textcite{berman2013}};
+% D
+\node[bt] (bert) at (8.5,4.8) {$\star$ BERT\\\textcite{devlin2019}};
+\node[p]  (dpr) at (10.4,4.8) {DPR\\\textcite{karpukhin2020}};
+\node[bt] (rag) at (12.3,4.8) {$\star$ RAG\\\textcite{lewis2020}};
+\node[p]  (rg) at (14.1,4.8) {LLM re-ranking\\\textcite{sun2023}};
+\node[p]  (judge) at (15.75,4.8) {LLM-judge bias\\\textcite{zheng2023}};
+% E
+\node[bt] (geo) at (12.3,3.4) {$\star$ GEO-bench\\\textcite{aggarwal2024}};
+\node[bt] (cseo) at (14.1,3.4) {$\star$ C-SEO Bench\\\textcite{puerto2025}};
+\node[bt] (egeo) at (15.75,3.72) {$\star$ E-GEO\\\textcite{bagga2025}};
+\node[p]  (auto) at (15.75,3.0) {AutoGEO, MAGEO (2026)};
+% F
+\node[p]  (sts) at (12.3,2.0) {STS\\\textcite{kumar2024}};
+\node[bt] (pma) at (14.1,2.0) {$\star$ Pref. manipulation\\\textcite{nestaas2025}};
+\node[bt] (sage) at (15.75,2.32) {$\star$ SAGEO Arena\\\textcite{kim2026}};
+\node[p]  (def) at (15.75,1.6) {Defences (2026)};
+% G
+\node[p]  (pan) at (8.5,0.6) {Trust in rank\\\textcite{pan2007}};
+\node[bt] (ver) at (12.3,0.6) {$\star$ Verifiability\\\textcite{liu2023verifiability}};
+\node[p]  (pew) at (14.1,0.6) {Zero-click\\\textcite{chapekis2025}};
+\node[p]  (meas) at (15.75,0.6) {Production audits (2026)};
+% influence
+\draw[inf] (sj)--(sb); \draw[inf] (sb)--(bm);
+\draw[inf] (pr)--(hits); \draw[inf] (hits)--(tr);
+\draw[inf] (ndcg)--(rn); \draw[inf] (rn)--(bk);
+\draw[inf] (bert)--(dpr); \draw[inf] (dpr)--(rag); \draw[inf] (rag)--(rg); \draw[inf] (rg)--(judge);
+\draw[inf] (bm.south) to[out=-80,in=180] (bert.west);
+\draw[inf] (rag)--(geo); \draw[inf] (geo)--(cseo); \draw[inf] (cseo.east)--(egeo.west); \draw[inf] (cseo.east)--(auto.west);
+\draw[inf] (rn.south) to[out=-90,in=200] (rg.south west);
+\draw[inf] (sts)--(pma); \draw[inf] (pma.east)--(sage.west); \draw[inf] (pma.east)--(def.west);
+\draw[inf] (tr.south) to[out=-90,in=180] (sts.west);
+\draw[inf] (pan)--(ver); \draw[inf] (ver)--(pew); \draw[inf] (pew)--(meas);
+\draw[inf] (ver.north) to[out=70,in=-110] (geo.south);
+\end{tikzpicture}
+\caption{Literature map of the field, 1972--2026. Starred, thick boxes are breakthroughs; arrows show the main lines of influence.}\label{fig:map}
+\end{figure}
+
+\textbf{Reading the map.} Three features stand out. First, the field is \emph{cumulative}: branch A (lexical ranking) feeds branch D through dense retrieval and RAG, and reappears in branch F because the realistic pipelines that defeat many GEO rewrites still begin with BM25 \parencite{kim2026}. Second, every ranking branch has a matching gaming branch: link analysis was followed by link spam and TrustRank (B), and LLM ranking was followed within months by preference-manipulation attacks and, in 2026, defences (F). Third, branch G shows a shift in emphasis from ``can generative engines be trusted?'' \parencite{liu2023verifiability} to ``what do they actually cite, and is that measurable?'' \parencite{chen2026koudas,kong2026live}.
+
+\begin{table}[H]
+\centering\footnotesize
+\caption{Breakthroughs on the map. Citation counts are from OpenAlex (via the FastTrack connector) on 16 December 2026 and are numeric context, not a measure of quality.}\label{tab:breakthroughs}
+\begin{tabularx}{\textwidth}{P{3.3cm} L r}
+\toprule
+Breakthrough & Why it is a breakthrough & Citations\\
+\midrule
+\textcite{sparckjones1972} & IDF: rarity of a term as the basis of weighting & 6,261\\
+\textcite{salton1988} & Systematic comparison of term weighting; standard TF-IDF & 12,442\\
+\textcite{robertson2009} (BM25) & Saturation and length normalisation; baseline for 30 years & 8,737\\
+\textcite{brin1998} & PageRank and the Google architecture; authority from links & 18,308\\
+\textcite{burges2005} & RankNet: ranking learned from data & 3,720\\
+\textcite{devlin2019} & Contextual language representations (BERT) & 158,245\\
+\textcite{lewis2020} & Retrieval-augmented generation & 31,360\\
+\textcite{liu2023verifiability} & First audit of citation quality in generative search & 669\\
+\textcite{aggarwal2024} & Founded GEO; first benchmark (345 of its citations are from 2026) & 396\\
+\textcite{nestaas2025} & Preference Manipulation Attacks on production engines & 109\\
+\textcite{puerto2025} & Competitive, multi-adopter evaluation & 42\\
+\textcite{bagga2025} & E-commerce GEO testbed; optimised rather than heuristic rewriting & 32\\
+\bottomrule
+\end{tabularx}
+\end{table}
+The table also shows the trend numerically: the 2026 citations of RAG (17,811), BM25's monograph (3,767 of 8,737) and GEO (345 of 396) show that the classic and the new work are being cited together as the field grows.

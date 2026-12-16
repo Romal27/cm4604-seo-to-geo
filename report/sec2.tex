@@ -1,0 +1,57 @@
+\section{Review Method: a Systematic Search with Proof}\label{sec:method}
+
+The review has two parts that need different methods. The recent GEO literature (2023--2026) is new, large and scattered across preprint servers and conferences, so we searched it systematically, following the reporting logic of PRISMA 2020 \parencite{page2021prisma}. The historic foundations (1972--2022) are few, well known and heavily cited, so we located them by backward citation chasing (``snowballing'') from the included GEO studies \parencite{wohlin2014}. Everything below can be re-run: the search script, the raw records and the screening log are in our repository (\texttt{review/} in \url{https://github.com/Romal27/cm4604-seo-to-geo}).
+
+\subsection{Sources and search strings}
+We searched \textbf{OpenAlex}, an open index of more than 250 million scholarly works that covers ACM, IEEE, ACL, Springer and Elsevier venues as well as preprints \parencite{priem2022}, and \textbf{arXiv}, where most computer-science GEO work first appears. Google Scholar was not used as a principal source because its result counts are estimates and its searches are not reproducible \parencite{gusenbauer2020}. A DBLP search was attempted but the site's automated-access check blocked it, so it returned no records. Both sources were queried on 16 December 2026 by a script run on GitHub Actions (run 49774650012), restricted to title and abstract and to 2023-01-01 to 2026-12-15 (the term GEO first appeared on arXiv in November 2023).
+
+\begin{itemize}[before=\raggedright\small]
+\item \textbf{S1, core concept:} \texttt{"generative engine optimization" OR\linebreak[0] "generative engine optimisation" OR\linebreak[0] "generative search engine optimization" OR\linebreak[0] "answer engine optimization" OR\linebreak[0] "conversational search engine optimization"}.
+\item \textbf{S2, LLM ranking manipulation:} \texttt{("large language model" OR\linebreak[0] "LLM" OR\linebreak[0] "generative search" OR\linebreak[0] "conversational search" OR\linebreak[0] "AI search") AND\linebreak[0] ("ranking manipulation" OR\linebreak[0] "product visibility" OR\linebreak[0] "preference manipulation" OR\linebreak[0] "adversarial search engine optimization" OR\linebreak[0] "content optimization")}.
+\end{itemize}
+
+\subsection{Eligibility criteria}
+\textbf{Inclusion.} (I1) Primary research on the ranking, citation or visibility of third-party content in LLM-based search or recommendation: an optimisation method, a benchmark, an attack, a defence, or a measurement of real engines; (I2) a quantitative evaluation; (I3) English. \textbf{Exclusion.} (E1) not primary research (position papers, conceptual frameworks, surveys, practitioner guides, pre-registrations); (E2) off-topic, for example the phrase is used in another sense or the work is about generative recommender models rather than the visibility of content; (E3) not a research document type (reports, datasets, software, books, theses, editorials); (E4) duplicate record; (E5) self-archived on an unmoderated repository (e.g. SSRN, Zenodo, OSF) with no peer review, a quality criterion we applied because these repositories in 2026 hold many vendor-written ``studies''. Language (I3) and document type (E3) were applied automatically from OpenAlex metadata; I1, I2, E1, E2 and E5 were applied by reading titles and then abstracts.
+
+\subsection{Results of the search}
+Figure~\ref{fig:prisma} shows the flow. The two searches returned 830 records (OpenAlex 727, arXiv 103). After removing 138 duplicates and, automatically, 124 non-English records and 127 non-research document types, 441 records were screened on title. Of these, 333 were excluded, most because they were practitioner frameworks, marketing commentary or vendor material. The abstracts of the remaining 108 were assessed, and 28 more were excluded (E1 = 7, E2 = 4, E5 = 17), leaving \textbf{80 primary studies}. Snowballing from these studies added the historic and enabling work (term weighting, BM25, PageRank, neural retrieval, retrieval-augmented generation and LLM evaluation) that the GEO papers build on.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\footnotesize, box/.style={draw, rounded corners=2pt, align=center, text width=5.2cm, minimum height=0.85cm, fill=blue!4}, ex/.style={draw, rounded corners=2pt, align=left, text width=5.6cm, minimum height=0.85cm, fill=red!4}, >=Stealth]
+\node[box] (id) {\textbf{Identified} (16 Dec 2026): 830\\OpenAlex S1 664, S2 63; arXiv S1 77, S2 26};
+\node[box, below=0.45cm of id] (dd) {After duplicates removed: 692};
+\node[box, below=0.45cm of dd] (ts) {Screened on title: 441};
+\node[box, below=0.45cm of ts] (as) {Abstracts assessed for eligibility: 108};
+\node[box, below=0.45cm of as, fill=green!6] (in) {\textbf{Included primary studies: 80}\\+ historic and enabling work found by snowballing};
+\node[ex, right=0.6cm of dd] (e0) {Removed automatically: 251\\non-English 124; non-research type 127};
+\node[ex, right=0.6cm of ts] (e1) {Excluded on title: 333};
+\node[ex, right=0.6cm of as] (e2) {Excluded on abstract: 28\\E1 not primary 7; E2 off-topic 4; E5 unmoderated self-archive 17};
+\draw[->] (id)--(dd); \draw[->] (dd)--(ts); \draw[->] (ts)--(as); \draw[->] (as)--(in);
+\draw[->] (dd)--(e0); \draw[->] (ts)--(e1); \draw[->] (as)--(e2);
+\end{tikzpicture}
+\caption{PRISMA-style flow of the systematic search. Counts come from the saved run log and screening log.}\label{fig:prisma}
+\end{figure}
+
+\textbf{What the 80 studies show about the trend.} Classifying the included studies by type and by the year they first appeared shows how fast the field changed (Table~\ref{tab:trendcounts}). In 2023--2024 there was one benchmark (GEO) and a handful of attack papers; in 2025 the first optimisation methods and competitive benchmarks appeared; in 2026 the field exploded to 64 studies, and for the first time it produced defences (7) and many measurements of real engines (28). This change of emphasis, from ``how do I get cited'' to ``how do we measure and defend'', is itself a sign of a maturing research trend.
+
+\begin{table}[H]
+\centering\small
+\caption{Included primary studies by type and year of first appearance (numeric table).}\label{tab:trendcounts}
+\begin{tabular}{lrrrrr}
+\toprule
+Type of study & 2023 & 2024 & 2025 & 2026 & Total\\
+\midrule
+Benchmark or testbed & 1 & 0 & 2 & 4 & 7\\
+Optimisation method (content rewriting) & 0 & 1 & 4 & 15 & 20\\
+Attack or risk study & 0 & 3 & 3 & 9 & 15\\
+Defence or platform mechanism & 0 & 0 & 0 & 7 & 7\\
+Measurement or audit of engines & 0 & 0 & 2 & 28 & 30\\
+Ecosystem simulation & 0 & 0 & 0 & 1 & 1\\
+\midrule
+Total & 1 & 4 & 11 & 64 & 80\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Limitations.} Screening was done by one reviewer with AI assistance (see the GenAI statement), so we could not report inter-rater agreement; to compensate, every decision and its reason is logged. Excluding unmoderated repositories may miss some genuine practitioner evidence, and a two-database search may miss conference papers not yet indexed. The 2026 literature is mostly preprints, so we treat single-study findings as provisional.
