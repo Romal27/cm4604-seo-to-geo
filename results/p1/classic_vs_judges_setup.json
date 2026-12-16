@@ -1,0 +1,11 @@
+{
+  "judge_rankings_used": {
+    "gpt5": 1971,
+    "gpt41": 1995,
+    "claude": 1999,
+    "gemini": 1999,
+    "deepseek": 1999,
+    "llama": 1993
+  },
+  "rrf_k": 60
+}
