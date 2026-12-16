@@ -54,10 +54,10 @@ def main():
     elif a.stage == "judge":
         chat = p2.Chat(a.url, extra=extra)
         variants = p2.all_variants(data, sel, qids, out / "rewrites.jsonl")
-        missing = sum("V2" not in v for v in variants.values())
-        if missing:
-            print(f"warning: {missing} queries have no V2/V3 yet; judging V0, V1, V1q only for them")
         vs = a.variants.split(",")
+        missing = sum("V2" not in v for v in variants.values())
+        if missing and ("V2" in vs or "V3" in vs):
+            print(f"warning: {missing} queries have no V2/V3 rewrite; they are judged on V0, V1, V1q only")
         # one file per (judge, variant group) so two GPUs never append to the same file
         tag = "" if vs == p2.VARIANTS else "_" + "-".join(vs)
         path = out / f"judge_{a.name}{tag}.jsonl"
