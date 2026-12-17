@@ -8,6 +8,8 @@ cd "$(dirname "$0")/.."
 BASE=https://huggingface.co/datasets/McAuley-Lab/Amazon-Reviews-2023/resolve/main/benchmark/0core/rating_only
 OUT=data/amazon2023/egeo_ratings
 PAT=data/amazon2023/egeo_asins_patterns.txt
+mkdir -p "$OUT"
+if [ ! -f "$PAT" ]; then python scripts/p1_step5a0_asin_patterns.py; fi
 for CAT in All_Beauty Amazon_Fashion Appliances Arts_Crafts_and_Sewing Automotive Baby_Products \
   Beauty_and_Personal_Care Books CDs_and_Vinyl Cell_Phones_and_Accessories Clothing_Shoes_and_Jewelry \
   Digital_Music Electronics Gift_Cards Grocery_and_Gourmet_Food Handmade_Products Health_and_Household \
