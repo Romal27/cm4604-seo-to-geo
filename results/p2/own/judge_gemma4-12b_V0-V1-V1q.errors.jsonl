@@ -1,0 +1,12 @@
+{"job": ["827", "V1q", 2], "error": "HTTPError('500 Server Error: Internal Server Error for url: http://127.0.0.1:8081/v1/chat/completions')"}
+{"job": ["827", "V1q", 1], "error": "HTTPError('500 Server Error: Internal Server Error for url: http://127.0.0.1:8081/v1/chat/completions')"}
+{"job": ["849", "V0", 0], "error": "HTTPError('500 Server Error: Internal Server Error for url: http://127.0.0.1:8081/v1/chat/completions')"}
+{"job": ["849", "V0", 1], "error": "HTTPError('500 Server Error: Internal Server Error for url: http://127.0.0.1:8081/v1/chat/completions')"}
+{"job": ["849", "V1", 1], "error": "HTTPError('500 Server Error: Internal Server Error for url: http://127.0.0.1:8081/v1/chat/completions')"}
+{"job": ["849", "V0", 2], "error": "HTTPError('500 Server Error: Internal Server Error for url: http://127.0.0.1:8081/v1/chat/completions')"}
+{"job": ["849", "V1", 0], "error": "HTTPError('500 Server Error: Internal Server Error for url: http://127.0.0.1:8081/v1/chat/completions')"}
+{"job": ["849", "V1", 2], "error": "HTTPError('500 Server Error: Internal Server Error for url: http://127.0.0.1:8081/v1/chat/completions')"}
+{"job": ["899", "V0", 0], "error": "HTTPError('500 Server Error: Internal Server Error for url: http://127.0.0.1:8081/v1/chat/completions')"}
+{"job": ["849", "V1q", 0], "error": "HTTPError('500 Server Error: Internal Server Error for url: http://127.0.0.1:8081/v1/chat/completions')"}
+{"job": ["849", "V1q", 2], "error": "HTTPError('500 Server Error: Internal Server Error for url: http://127.0.0.1:8081/v1/chat/completions')"}
+{"job": ["849", "V1q", 1], "error": "HTTPError('500 Server Error: Internal Server Error for url: http://127.0.0.1:8081/v1/chat/completions')"}

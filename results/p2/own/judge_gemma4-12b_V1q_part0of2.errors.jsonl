@@ -1,0 +1,8 @@
+{"job": ["5380", "V1q", 1], "error": "HTTPError('500 Server Error: Internal Server Error for url: http://127.0.0.1:8080/v1/chat/completions')"}
+{"job": ["5380", "V1q", 2], "error": "HTTPError('500 Server Error: Internal Server Error for url: http://127.0.0.1:8080/v1/chat/completions')"}
+{"job": ["5426", "V1q", 1], "error": "HTTPError('500 Server Error: Internal Server Error for url: http://127.0.0.1:8080/v1/chat/completions')"}
+{"job": ["5426", "V1q", 0], "error": "HTTPError('500 Server Error: Internal Server Error for url: http://127.0.0.1:8080/v1/chat/completions')"}
+{"job": ["11442", "V1q", 0], "error": "HTTPError('500 Server Error: Internal Server Error for url: http://127.0.0.1:8080/v1/chat/completions')"}
+{"job": ["11442", "V1q", 2], "error": "HTTPError('500 Server Error: Internal Server Error for url: http://127.0.0.1:8080/v1/chat/completions')"}
+{"job": ["11442", "V1q", 1], "error": "HTTPError('500 Server Error: Internal Server Error for url: http://127.0.0.1:8080/v1/chat/completions')"}
+{"job": ["11418", "V1q", 2], "error": "HTTPError('500 Server Error: Internal Server Error for url: http://127.0.0.1:8080/v1/chat/completions')"}
