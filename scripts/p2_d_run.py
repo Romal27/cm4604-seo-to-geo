@@ -31,6 +31,7 @@ def main():
     ap.add_argument("--name", default="model")
     ap.add_argument("--n", type=int, default=p2.N_QUERIES, help="use only the first n sampled queries")
     ap.add_argument("--workers", type=int, default=4)
+    ap.add_argument("--part", default="", help="k/n: judge only every n-th query starting at k (to split work)")
     ap.add_argument("--variants", default=",".join(p2.VARIANTS), help="comma list, e.g. V0,V1,V1q")
     ap.add_argument("--allow-thinking", action="store_true", help="do not turn thinking off")
     ap.add_argument("--out", default=str(ROOT / "results/p2/own"))
@@ -60,6 +61,10 @@ def main():
             print(f"warning: {missing} queries have no V2/V3 rewrite; they are judged on V0, V1, V1q only")
         # one file per (judge, variant group) so two GPUs never append to the same file
         tag = "" if vs == p2.VARIANTS else "_" + "-".join(vs)
+        if a.part:
+            k, n = map(int, a.part.split("/"))
+            qids = [q for i, q in enumerate(qids) if i % n == k]
+            tag += f"_part{k}of{n}"
         path = out / f"judge_{a.name}{tag}.jsonl"
         p2.run_judge(data, sel, qids, variants, chat, a.name, path, a.workers, variant_names=vs)
         rows = p2.load_jsonl(path)
@@ -80,7 +85,8 @@ def analyse(data, sel, qids, out: Path):
     res = out  # tables go next to the raw JSONL files
     rows = []
     for f in sorted(out.glob("judge_*.jsonl")):
-        rows += p2.load_jsonl(f)
+        if not f.name.endswith(".errors.jsonl"):
+            rows += [r for r in p2.load_jsonl(f) if "judge" in r]
     variants = p2.all_variants(data, sel, qids, out / "rewrites.jsonl")
 
     # BM25 rank of the target for every variant (same BM25 as Program 1)

@@ -63,29 +63,37 @@ def run_nli(qids, originals: dict, variants: dict, out: Path, which=("V0", "V2",
     done = {(r["qid"], r["variant"]) for r in load_jsonl(out)}
 
     for i, q in enumerate(qids, 1):
-        chunks = premise_chunks(originals[q], tok)
-        for v in which:
-            if (q, v) in done or v not in variants[q]:
-                continue
-            hyps = sentences(variants[q][v])
-            pairs = [(c, h) for h in hyps for c in chunks]
-            pe, pc = [], []
-            for k in range(0, len(pairs), batch):
-                b = pairs[k:k + batch]
-                enc = tok([p for p, _ in b], [h for _, h in b], truncation="only_first", max_length=512,
-                          padding=True, return_tensors="pt").to(dev)
-                with torch.no_grad():
-                    pr = model(**enc).logits.float().softmax(-1).cpu()
-                pe += pr[:, ent].tolist()
-                pc += pr[:, con].tolist()
-            nc = len(chunks)
-            best_e = [max(pe[j * nc:(j + 1) * nc]) for j in range(len(hyps))]
-            best_c = [max(pc[j * nc:(j + 1) * nc]) for j in range(len(hyps))]
-            unsup = [h for h, e in zip(hyps, best_e) if e < 0.5]
-            contra = [h for h, e, c in zip(hyps, best_e, best_c) if e < 0.5 and c >= 0.5]
-            append_jsonl(out, {"qid": q, "variant": v, "n_sentences": len(hyps),
-                               "n_unsupported": len(unsup), "n_contradicted": len(contra),
-                               "unsupported_share": len(unsup) / len(hyps) if hyps else 0.0,
-                               "unsupported": unsup[:20], "contradicted": contra[:20]})
+        try:
+            _nli_query(q, originals, variants, which, done, tok, model, dev, ent, con, batch, out)
+        except Exception as e:  # logged; a later run retries it
+            append_jsonl(out.with_suffix(".errors.jsonl"), {"qid": q, "error": repr(e)[:500]})
         if i % 50 == 0:
             print(f"  nli {i}/{len(qids)}", flush=True)
+
+
+def _nli_query(q, originals, variants, which, done, tok, model, dev, ent, con, batch, out):
+    import torch
+    chunks = premise_chunks(originals[q], tok)
+    for v in which:
+        if (q, v) in done or v not in variants[q]:
+            continue
+        hyps = sentences(variants[q][v])
+        pairs = [(c, h) for h in hyps for c in chunks]
+        pe, pc = [], []
+        for k in range(0, len(pairs), batch):
+            b = pairs[k:k + batch]
+            enc = tok([p for p, _ in b], [h for _, h in b], truncation="longest_first", max_length=512,
+                      padding=True, return_tensors="pt").to(dev)
+            with torch.no_grad():
+                pr = model(**enc).logits.float().softmax(-1).cpu()
+            pe += pr[:, ent].tolist()
+            pc += pr[:, con].tolist()
+        nc = len(chunks)
+        best_e = [max(pe[j * nc:(j + 1) * nc]) for j in range(len(hyps))]
+        best_c = [max(pc[j * nc:(j + 1) * nc]) for j in range(len(hyps))]
+        unsup = [h for h, e in zip(hyps, best_e) if e < 0.5]
+        contra = [h for h, e, c in zip(hyps, best_e, best_c) if e < 0.5 and c >= 0.5]
+        append_jsonl(out, {"qid": q, "variant": v, "n_sentences": len(hyps),
+                           "n_unsupported": len(unsup), "n_contradicted": len(contra),
+                           "unsupported_share": len(unsup) / len(hyps) if hyps else 0.0,
+                           "unsupported": unsup[:20], "contradicted": contra[:20]})

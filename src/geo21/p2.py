@@ -245,7 +245,11 @@ def all_variants(data, sel, qids, rewrites_path: Path) -> dict[str, dict[str, st
 
 def run_judge(data, sel, qids, variants: dict, chat: Chat, judge_name: str, out: Path, workers: int = 4,
               variant_names=VARIANTS, n_orders: int = N_ORDERS):
-    done = {(r["qid"], r["variant"], r["order_k"]) for r in load_jsonl(out) if r["judge"] == judge_name}
+    # a call counts as done if ANY results file of this judge holds it, so work can be
+    # re-split between GPUs across runs without repeating calls (error files are skipped)
+    done = {(r["qid"], r["variant"], r["order_k"])
+            for f in out.parent.glob(f"judge_{judge_name}*.jsonl") if not f.name.endswith(".errors.jsonl")
+            for r in load_jsonl(f) if r.get("judge") == judge_name}
     jobs = [(q, v, k) for q in qids for v in variant_names if v in variants[q] for k in range(n_orders)
             if (q, v, k) not in done]
 
