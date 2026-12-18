@@ -30,7 +30,7 @@ VERSION_NAMES = {
     "V1": "V1 title words x4 (query-blind stuffing)",
     "V1q": "V1q shopper's words x1 (query-aware stuffing)",
     "V2": "V2 GEO rewrite (E-GEO 'unique' prompt, Llama 3.1 8B)",
-    "V3": "V3 neutral rewrite, same length as V2",
+    "V3": "V3 neutral rewrite, similar length to V2",
 }
 JUDGES = {"gemma4-12b": "Gemma", "qwen35-9b": "Qwen"}  # Gemma 4 12B, Qwen 3.5 9B
 
@@ -229,7 +229,7 @@ def headline_tables() -> dict[str, pd.DataFrame]:
     g = pd.read_csv(OWN / "own_extra_v2_vs_v3.csv")
     g["wilcoxon_p"] = [f"{x:.2g}" for x in g.wilcoxon_p]  # keep tiny p-values readable, not 0
     out["GEO: GEO rewrite minus neutral rewrite"] = g.round(3)
-    out["Credibility: agreement with E-GEO's commercial judges (Kendall tau)"] = pd.read_csv(
+    out["Credibility: agreement with E-GEO's six frontier judges (Kendall tau)"] = pd.read_csv(
         OWN / "own_calibration_tau.csv").round(3)
     rs = pd.read_csv(P2 / "released_summary.csv")
     out["E-GEO's released rewrites: mean over 6 judges, as released vs correctly matched rows"] = (
