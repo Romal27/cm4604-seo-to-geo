@@ -143,7 +143,7 @@ with gr.Blocks(title="From SEO to GEO: Group 21 demo") as app:
             q3 = gr.Dropdown(CHOICES, value=DEFAULT_Q, label="Query")
             v3 = gr.Radio(dc.p2.VARIANTS, value="V2", label="Show text of")
         qtext3 = gr.Markdown()
-        tab3 = gr.Dataframe(label="Results per version (positions out of 10; lower is better)", wrap=True)
+        tab3 = gr.Dataframe(label="Results per version. Judges: Gemma 4 12B and Qwen 3.5 9B. Positions out of 10, lower is better", wrap=True)
         with gr.Row():
             text3 = gr.Textbox(lines=14, label="Target text")
             uns3 = gr.Markdown()

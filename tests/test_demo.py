@@ -34,7 +34,7 @@ def test_judge_table_matches_per_call_file(stuff):
     t = j.table(q)
     for k, v in enumerate(dc.p2.VARIANTS):
         c = calls[(calls.judge == "gemma4-12b") & (calls.qid == q) & (calls.variant == v)].sort_values("order_k")
-        assert t.iloc[k]["Gemma 4 12B: position in 3 orders"] == ", ".join(
+        assert t.iloc[k]["Gemma: 3 orders"] == ", ".join(
             "-" if pd.isna(x) else str(int(x)) for x in c.target_pos)
 
 

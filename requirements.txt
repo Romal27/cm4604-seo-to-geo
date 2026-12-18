@@ -11,5 +11,6 @@ rank-bm25==0.2.2
 requests==2.34.2
 scipy==1.18.1
 gradio==6.34.0
+matplotlib==3.11.2
 # Only for the NLI fact check (runs in the Kaggle notebook, which installs them itself):
 # torch, transformers>=4.45, sentencepiece

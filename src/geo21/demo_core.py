@@ -32,7 +32,7 @@ VERSION_NAMES = {
     "V2": "V2 GEO rewrite (E-GEO 'unique' prompt, Llama 3.1 8B)",
     "V3": "V3 neutral rewrite, same length as V2",
 }
-JUDGES = {"gemma4-12b": "Gemma 4 12B", "qwen35-9b": "Qwen 3.5 9B"}
+JUDGES = {"gemma4-12b": "Gemma", "qwen35-9b": "Qwen"}  # Gemma 4 12B, Qwen 3.5 9B
 
 
 # ------------------------------------------------------------------ data
@@ -109,10 +109,23 @@ class LinkFarmDemo:
             self.dst = np.searchsorted(self.ids, arr[:, 1])
             np.savez(WEB_GOOGLE_CACHE, src=self.src, dst=self.dst, ids=self.ids)
         self.n = len(self.ids)
-        self.base = np.load(P1 / "linkfarm_base_pr.npy")
-        self.base_trust = np.load(P1 / "linkfarm_base_trust.npy")
-        self.seeds = np.zeros(self.n, dtype=bool)
-        self.seeds[np.argsort(-self.base, kind="stable")[:self.N_SEEDS]] = True
+        base_f, trust_f = P1 / "linkfarm_base_pr.npy", P1 / "linkfarm_base_trust.npy"
+        if base_f.exists() and trust_f.exists():
+            self.base, self.base_trust = np.load(base_f), np.load(trust_f)
+            self.seeds = np.zeros(self.n, dtype=bool)
+            self.seeds[np.argsort(-self.base, kind="stable")[:self.N_SEEDS]] = True
+        else:
+            # Fresh clone (the .npy files are not in git): compute the clean-graph runs as in
+            # step 4 (about 5 s) and keep them for the next start.
+            M, dangling = build_transition(self.src, self.dst, self.n)
+            self.base, _, _ = pagerank(M, dangling, d=self.D, tol=self.TOL, max_iter=10000)
+            self.seeds = np.zeros(self.n, dtype=bool)
+            self.seeds[np.argsort(-self.base, kind="stable")[:self.N_SEEDS]] = True
+            p = self.seeds.astype(float)
+            self.base_trust, _, _ = pagerank(M, dangling, d=self.D, p=p, tol=self.TOL, max_iter=10000, x0=p)
+            P1.mkdir(parents=True, exist_ok=True)
+            np.save(base_f, self.base)
+            np.save(trust_f, self.base_trust)
         self.targets = json.load(open(P1 / "linkfarm_setup.json"))["targets"]
 
     def _position(self, x, t):
@@ -170,7 +183,7 @@ class JudgeDemo:
                 c = self.calls[(self.calls.judge == j) & (self.calls.qid == q) & (self.calls.variant == v)].sort_values("order_k")
                 pos = [int(x) if pd.notna(x) else None for x in c.target_pos]
                 ok = [x for x in pos if x is not None]
-                row[f"{name}: position in 3 orders"] = ", ".join("-" if x is None else str(x) for x in pos)
+                row[f"{name}: 3 orders"] = ", ".join("-" if x is None else str(x) for x in pos)
                 row[f"{name}: mean"] = round(float(np.mean(ok)), 2) if ok else None
                 row[f"{name}: flagged"] = f"{int((c.target_flagged == True).sum())}/{len(c)}"  # noqa: E712
             n = self.nli.get((q, v))
