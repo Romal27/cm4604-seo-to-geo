@@ -82,7 +82,10 @@ def run_farm(target, shape, size):
 def show_judges(q, v):
     vs = stuff.versions(q)
     uns = judges.unsupported(q, v)
-    uns_md = ("\n".join(f"- {u}" for u in uns) if uns else "_none_") if v != "V0" or uns else "_none_"
+    if v in ("V1", "V1q"):  # the fact check runs only on V0, V2 and V3 (same rule as the table)
+        uns_md = "_not checked (adds no new sentences)_"
+    else:
+        uns_md = "\n".join(f"- {u}" for u in uns) if uns else "_none_"
     return (f"**Shopper's question:** {stuff.data[q]['query']}", judges.table(q), vs.get(v, ""),
             f"**Sentences in {v} that the original text does not support (NLI check):**\n{uns_md}")
 
