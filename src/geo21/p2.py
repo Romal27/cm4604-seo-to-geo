@@ -309,19 +309,23 @@ class BM25Stats:
         for t in self.toks.values():
             self.df.update(set(t))
 
-    def target_rank(self, data: dict, q: str, ti: int, new_text: str | None) -> int:
-        from .egeo import bm25_from_stats, rank_of
+    def scores(self, data: dict, q: str, ti: int, new_text: str | None):
+        """BM25 scores of the query's 10 products, with product ti's text replaced by new_text
+        (None = original). The collection statistics are updated for the one changed product."""
+        from .egeo import bm25_from_stats
         cand = [self.toks[p["product_id"]] for p in data[q]["products"]]
         qt = self.tokenize(data[q]["query"])
         if new_text is None:
-            s = bm25_from_stats(qt, cand, self.N, {t: self.df[t] for t in set(qt)}, self.total / self.N, 0.9, 0.4)
-            return rank_of(s, ti)
+            return bm25_from_stats(qt, cand, self.N, {t: self.df[t] for t in set(qt)}, self.total / self.N, 0.9, 0.4)
         old, new = cand[ti], self.tokenize(new_text)
         cand = list(cand)
         cand[ti] = new
         df2 = {t: self.df[t] - (t in set(old)) + (t in set(new)) for t in set(qt)}
-        s = bm25_from_stats(qt, cand, self.N, df2, (self.total - len(old) + len(new)) / self.N, 0.9, 0.4)
-        return rank_of(s, ti)
+        return bm25_from_stats(qt, cand, self.N, df2, (self.total - len(old) + len(new)) / self.N, 0.9, 0.4)
+
+    def target_rank(self, data: dict, q: str, ti: int, new_text: str | None) -> int:
+        from .egeo import rank_of
+        return rank_of(self.scores(data, q, ti, new_text), ti)
 
 
 def judge_table(rows: list[dict]):
